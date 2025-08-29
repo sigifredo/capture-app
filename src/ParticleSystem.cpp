@@ -29,6 +29,7 @@ void ParticleSystem::initFromMask(const QImage &mask, const int &targetCount)
     for (int y = 0; y < mask.height(); ++y)
     {
         const uchar *row = mask.constScanLine(y);
+
         for (int x = 0; x < mask.width(); ++x)
         {
             if (row[x] > 200)
@@ -46,10 +47,12 @@ void ParticleSystem::initFromMask(const QImage &mask, const int &targetCount)
     {
         const QPoint sp = seeds.at(rng->bounded(seeds.size()));
         Particle p;
+
         p.id = hash3(sp.x(), sp.y(), quint32(i));
         p.pos = QVector3D(sp.x(), sp.y(), stableZ(sp.x(), sp.y(), p.id));
         p.vel = QVector3D(0, 0, 0);
         p.brightness = 0.8f + 0.2f * rng->generateDouble();
+
         particles_.push_back(p);
     }
 }

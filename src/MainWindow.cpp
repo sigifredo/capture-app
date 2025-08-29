@@ -146,7 +146,7 @@ void MainWindow::onFrameArrived(const QImage &img, const double &focusScore)
 
     if (particleSystem_->particles().isEmpty() && !mask.isNull())
     {
-        particleSystem_->initFromMask(mask, /*targetCount=*/8000); // ajusta densidad
+        particleSystem_->initFromMask(mask, /*targetCount=*/20000); // ajusta densidad
     }
 
     particlesView_->setMask(mask);

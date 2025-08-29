@@ -21,7 +21,6 @@
 
 // Qt
 #include <QMainWindow>
-#include <QPointer>
 
 class QLabel;
 class QPushButton;

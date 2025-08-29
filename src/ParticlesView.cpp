@@ -9,11 +9,11 @@
 ParticlesView::ParticlesView(QWidget *parent)
     : QOpenGLWidget(parent)
 {
-    m_system = nullptr;
+    system_ = nullptr;
     m_lastNs = 0;
 
-    m_clock.start();
-    m_lastNs = m_clock.nsecsElapsed();
+    clock_.start();
+    m_lastNs = clock_.nsecsElapsed();
 
     setAutoFillBackground(false);
     setUpdateBehavior(QOpenGLWidget::NoPartialUpdate);
@@ -21,7 +21,7 @@ ParticlesView::ParticlesView(QWidget *parent)
 
 void ParticlesView::setMask(const QImage &mask)
 {
-    m_mask = mask;
+    mask_ = mask;
 }
 
 void ParticlesView::initializeGL()
@@ -37,21 +37,21 @@ void ParticlesView::paintGL()
     glClearColor(0.f, 0.f, 0.f, 1.f);
     glClear(GL_COLOR_BUFFER_BIT);
 
-    if (!m_system)
+    if (!system_)
         return;
 
-    qint64 now = m_clock.nsecsElapsed();
+    qint64 now = clock_.nsecsElapsed();
     float dt = float(now - m_lastNs) / 1e9f;
     m_lastNs = now;
 
     if (dt > 0.05f)
         dt = 0.05f; // evita saltos
 
-    m_system->update(dt, m_mask, rect());
+    system_->update(dt, mask_, rect());
 
     glLoadIdentity();
     glBegin(GL_POINTS);
-    for (const auto &p : m_system->particles())
+    for (const auto &p : system_->particles())
     {
         float a = p.brightness;
         glColor4f(a, a, a, 1.0f);
