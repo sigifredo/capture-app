@@ -3,9 +3,6 @@
 // Own
 #include <Silhouette.hpp>
 
-// Qt
-#include <QtGui>
-
 static QImage toGrayscale(const QImage &src)
 {
     return src.convertToFormat(QImage::Format_Grayscale8);
