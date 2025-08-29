@@ -1,0 +1,59 @@
+/**
+ * CaptureApp - Herramienta de captura de imagen y metadatos.
+ * Copyright (C) 2025 Sigifredo Escobar Gómez
+ *
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with this program.  If not, see <https://www.gnu.org/licenses/>.
+ */
+
+#ifndef CAPTURECONTROLLER_HPP
+#define CAPTURECONTROLLER_HPP
+
+#include <QObject>
+#include <QImage>
+#include <QList>
+#include <QStringList>
+#include <QVideoFrame>
+
+class QCamera;
+class QCameraDevice;
+class QMediaCaptureSession;
+class QVideoSink;
+
+class CaptureController : public QObject
+{
+    Q_OBJECT
+
+public:
+    explicit CaptureController(QObject *parent = nullptr);
+    ~CaptureController();
+
+    QStringList availableDeviceNames() const;
+    void startCamera(int deviceIndex);
+
+signals:
+    void frameReady(const QImage &image, double focusScore);
+
+private slots:
+    void handleVideoFrameChanged(const QVideoFrame &frame);
+
+private:
+    double computeFocusScore(const QImage &grayscale) const; // Laplacian variance
+
+    QCamera *camera_{nullptr};
+    QList<QCameraDevice> devices_;
+    QMediaCaptureSession *session_{nullptr};
+    QVideoSink *sink_{nullptr};
+};
+
+#endif

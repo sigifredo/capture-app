@@ -19,14 +19,64 @@
 #ifndef MAINWINDOW_HPP
 #define MAINWINDOW_HPP
 
+// Qt
 #include <QMainWindow>
+#include <QPointer>
 
+class QLabel;
+class QPushButton;
+class QComboBox;
+class QProgressBar;
+class CaptureController;
+
+/**
+ * @class MainWindow
+ * @brief Ventana principal de la aplicación.
+ *
+ * Hereda de QMainWindow e integra:
+ *  - Vista previa en vivo del feed de cámara.
+ *  - Barra de progreso y etiqueta de enfoque.
+ *  - ComboBox para selección de cámara.
+ *  - Botón de captura que guarda imagen y metadatos en disco.
+ */
 class MainWindow : public QMainWindow
 {
     Q_OBJECT
 
 public:
-    MainWindow(QWidget *pParent = nullptr);
+    /**
+     * @brief Constructor de MainWindow.
+     * @param parent QWidget padre opcional.
+     */
+    explicit MainWindow(QWidget *parent = nullptr);
+
+private:
+    QPointer<QLabel> preview_;               /**< Widget de vista previa de video. */
+    QPointer<QLabel> focusLabel_;            /**< Etiqueta para mostrar score de enfoque. */
+    QPointer<QProgressBar> focusBar_;        /**< Barra para visualización gráfica de enfoque. */
+    QPointer<QComboBox> deviceCombo_;        /**< Selector de dispositivos de cámara. */
+    QPointer<QPushButton> captureBtn_;       /**< Botón de captura. */
+    QPointer<CaptureController> controller_; /**< Controlador de captura. */
+    QImage lastFrame_;                       /**< Último frame recibido (para capturar a archivo). */
+
+private slots:
+    /**
+     * @brief Slot ejecutado cuando el usuario presiona el botón de captura.
+     */
+    void onCaptureClicked();
+
+    /**
+     * @brief Slot ejecutado cuando se cambia de dispositivo en el ComboBox.
+     * @param index Índice del dispositivo seleccionado.
+     */
+    void onDeviceChanged(const int &index);
+
+    /**
+     * @brief Slot ejecutado al recibir un nuevo frame de cámara.
+     * @param img Imagen RGB.
+     * @param focusScore Métrica de enfoque calculada.
+     */
+    void onFrameArrived(const QImage &img, const double &focusScore);
 };
 
 #endif
