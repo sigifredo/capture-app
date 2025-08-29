@@ -4,11 +4,13 @@
 #include <RtspCamera.hpp>
 #include <cv_qt_utils.hpp>
 
-// #include "cv_qt_utils.h"
-#include <QMetaObject>
-#include <QElapsedTimer>
+// Qt
 #include <QDebug>
+#include <QElapsedTimer>
+#include <QMetaObject>
 #include <thread>
+
+// std
 #include <chrono>
 
 using namespace std::chrono_literals;
@@ -142,15 +144,7 @@ void RtspCamera::captureLoop()
         QImage qimg = matToQImage(frame);
         if (!qimg.isNull())
         {
-            // Opción para bajar presión de UI
-            if (m_opt.dropLateFrames && QMetaObject::hasQueuedConnections(this))
-            {
-                emit frameReady(std::move(qimg));
-            }
-            else
-            {
-                emit frameReady(std::move(qimg));
-            }
+            emit frameReady(std::move(qimg));
         }
 
         // Control de ritmo de lectura si es necesario (opcional)

@@ -42,16 +42,16 @@ public:
 signals:
     void frameReady(const QImage &image, const double &focusScore);
 
-private slots:
-    void handleVideoFrameChanged(const QVideoFrame &frame);
-
 private:
     double computeFocusScore(const QImage &grayscale) const; // Laplacian variance
 
-    QCamera *camera_{nullptr};
+    QCamera *camera_;
     QList<QCameraDevice> devices_;
-    QMediaCaptureSession *session_{nullptr};
-    QVideoSink *sink_{nullptr};
+    QMediaCaptureSession *session_;
+    QVideoSink *sink_;
+
+private slots:
+    void handleVideoFrameChanged(const QVideoFrame &frame);
 };
 
 #endif

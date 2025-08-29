@@ -12,9 +12,29 @@
 #include <QMediaCaptureSession>
 #include <QVideoSink>
 
+static QImage toRGB888(const QVideoFrame &vf)
+{
+    QVideoFrame frame(vf);
+
+    if (!frame.isValid())
+        return {};
+
+    if (!frame.map(QVideoFrame::ReadOnly))
+        return {};
+
+    QImage img = frame.toImage();
+    frame.unmap();
+
+    if (img.format() != QImage::Format_RGB888)
+        img = img.convertToFormat(QImage::Format_RGB888);
+
+    return img;
+}
+
 CaptureController::CaptureController(QObject *parent)
     : QObject(parent)
 {
+    camera_ = nullptr;
     devices_ = QMediaDevices::videoInputs();
     session_ = new QMediaCaptureSession(this);
     sink_ = new QVideoSink(this);
@@ -66,23 +86,16 @@ void CaptureController::startCamera(const int &deviceIndex)
     camera_->start();
 }
 
-static QImage toRGB888(const QVideoFrame &vf)
+double CaptureController::computeFocusScore(const QImage &grayscale) const
 {
-    QVideoFrame frame(vf);
+    cv::Mat m(grayscale.height(), grayscale.width(), CV_8UC1, const_cast<uchar *>(grayscale.bits()), grayscale.bytesPerLine());
+    cv::Mat lap;
+    cv::Laplacian(m, lap, CV_64F);
+    cv::Scalar mu, sigma;
+    cv::meanStdDev(lap, mu, sigma);
+    const double var = sigma[0] * sigma[0];
 
-    if (!frame.isValid())
-        return {};
-
-    if (!frame.map(QVideoFrame::ReadOnly))
-        return {};
-
-    QImage img = frame.toImage();
-    frame.unmap();
-
-    if (img.format() != QImage::Format_RGB888)
-        img = img.convertToFormat(QImage::Format_RGB888);
-
-    return img;
+    return var;
 }
 
 void CaptureController::handleVideoFrameChanged(const QVideoFrame &vf)
@@ -96,16 +109,4 @@ void CaptureController::handleVideoFrameChanged(const QVideoFrame &vf)
     const double focus = computeFocusScore(gray);
 
     emit frameReady(rgb, focus);
-}
-
-double CaptureController::computeFocusScore(const QImage &grayscale) const
-{
-    cv::Mat m(grayscale.height(), grayscale.width(), CV_8UC1, const_cast<uchar *>(grayscale.bits()), grayscale.bytesPerLine());
-    cv::Mat lap;
-    cv::Laplacian(m, lap, CV_64F);
-    cv::Scalar mu, sigma;
-    cv::meanStdDev(lap, mu, sigma);
-    const double var = sigma[0] * sigma[0];
-
-    return var;
 }

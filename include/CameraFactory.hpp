@@ -14,6 +14,7 @@
 
 /**
  * @brief Fábrica simple para instanciar cámaras por esquema.
+ *
  */
 struct CameraFactory
 {

@@ -3,6 +3,9 @@
 // Own
 #include <cv_qt_utils.hpp>
 
+// cv2
+#include <opencv2/imgproc.hpp>
+
 QImage matToQImage(const cv::Mat &mat)
 {
     if (mat.empty())

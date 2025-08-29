@@ -9,6 +9,8 @@
 
 // Qt
 #include <QThread>
+
+// std
 #include <atomic>
 #include <memory>
 
@@ -17,6 +19,7 @@
 
 /**
  * @brief Implementación de ICamera para fuentes RTSP usando OpenCV (FFmpeg/GStreamer).
+ *
  */
 class RtspCamera final : public ICamera
 {
@@ -26,13 +29,13 @@ public:
     explicit RtspCamera(QObject *parent = nullptr);
     ~RtspCamera() override;
 
+    bool isOpen() const override;
     bool open(const QString &uri) override;
     void start() override;
     void stop() override;
-    bool isOpen() const override { return m_open; }
 
-    void setOptions(const RtspOptions &opt) { m_opt = opt; }
-    RtspOptions options() const { return m_opt; }
+    void setOptions(const RtspOptions &opt);
+    RtspOptions options() const;
 
 private:
     void captureLoop();
@@ -45,5 +48,9 @@ private:
     std::atomic<bool> m_running{false};
     QThread m_thread; // hilo donde corre captureLoop
 };
+
+inline bool RtspCamera::isOpen() const { return m_open; }
+inline void RtspCamera::setOptions(const RtspOptions &opt) { m_opt = opt; }
+inline RtspOptions RtspCamera::options() const { return m_opt; }
 
 #endif

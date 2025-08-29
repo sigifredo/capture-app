@@ -1,7 +1,8 @@
 
 
-#include "camera_factory.h"
-#include "rtsp_camera.h"
+// Own
+#include <CameraFactory.hpp>
+#include <RtspCamera.hpp>
 
 std::unique_ptr<ICamera> CameraFactory::create(const QString &uri, QObject *parent)
 {
