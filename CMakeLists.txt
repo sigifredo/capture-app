@@ -10,16 +10,23 @@ find_package(OpenCV REQUIRED)
 include_directories(include ${PROJECT_BINARY_DIR}/include/)
 
 set(PROJECT_SOURCES
+    include/CameraFactory.hpp
     include/CaptureController.hpp
+    include/ICamera.hpp
     include/MainWindow.hpp
     include/ParticlesView.hpp
     include/ParticleSystem.hpp
+    include/RtspCamera.hpp
+    include/RtspOptions.hpp
     include/Silhouette.hpp
+    src/CameraFactory.cpp
     src/CaptureController.cpp
+    src/cv_qt_utils.cpp
     src/main.cpp
     src/MainWindow.cpp
     src/ParticlesView.cpp
     src/ParticleSystem.cpp
+    src/RtspCamera.cpp
     src/Silhouette.cpp
 )
 
