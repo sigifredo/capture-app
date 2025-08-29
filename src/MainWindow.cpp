@@ -3,6 +3,9 @@
 // Own
 #include <MainWindow.hpp>
 #include <CaptureController.hpp>
+#include <ParticleSystem.hpp>
+#include <ParticlesView.hpp>
+#include <Silhouette.hpp>
 
 // Qt
 #include <QBoxLayout>
@@ -26,13 +29,26 @@ static QString sessionId()
 
 MainWindow::MainWindow(QWidget *parent) : QMainWindow(parent)
 {
+    particleSystem_ = new ParticleSystem(this);
     controller_ = new CaptureController(this);
 
     QWidget *central = new QWidget(this);
     {
         QBoxLayout *layout = new QBoxLayout(QBoxLayout::TopToBottom, central);
 
-        preview_ = new QLabel(central);
+        QWidget *cameraWidgets = new QWidget(central);
+        {
+            QBoxLayout *layout = new QBoxLayout(QBoxLayout::LeftToRight, cameraWidgets);
+
+            particlesView_ = new ParticlesView(cameraWidgets);
+            preview_ = new QLabel(cameraWidgets);
+
+            particlesView_->setSystem(particleSystem_);
+
+            layout->addWidget(particlesView_);
+            layout->addWidget(preview_);
+        }
+
         QWidget *tools = new QWidget(central);
         {
             QBoxLayout *layout = new QBoxLayout(QBoxLayout::LeftToRight, tools);
@@ -59,7 +75,8 @@ MainWindow::MainWindow(QWidget *parent) : QMainWindow(parent)
             layout->addWidget(captureBtn);
         }
 
-        layout->addWidget(preview_, 1);
+        // layout->addWidget(preview_, 1);
+        layout->addWidget(cameraWidgets, 1);
         layout->addWidget(tools);
     }
 
@@ -123,4 +140,13 @@ void MainWindow::onFrameArrived(const QImage &img, const double &focusScore)
     int pct = static_cast<int>(100.0 * (score / 5000.0));
     focusBar_->setValue(pct);
     focusLabel_->setText(QString("Focus: %1").arg(focusScore, 0, 'f', 1));
+
+    QImage mask = Silhouette::extractMask(lastFrame_);
+
+    if (particleSystem_->particles().isEmpty() && !mask.isNull())
+    {
+        particleSystem_->initFromMask(mask, /*targetCount=*/8000); // ajusta densidad
+    }
+
+    particlesView_->setMask(mask);
 }

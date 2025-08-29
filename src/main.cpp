@@ -34,7 +34,7 @@ int main(int argc, char **argv)
 
     MainWindow mw;
     mw.setWindowTitle("CaptureApp v" PROJECT_VERSION);
-    mw.show();
+    mw.showMaximized();
 
     return app.exec();
 }

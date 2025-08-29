@@ -28,6 +28,8 @@ class QPushButton;
 class QComboBox;
 class QProgressBar;
 class CaptureController;
+class ParticlesView;
+class ParticleSystem;
 
 /**
  * @class MainWindow
@@ -51,12 +53,14 @@ public:
     explicit MainWindow(QWidget *parent = nullptr);
 
 private:
-    QPointer<QLabel> preview_;               /**< Widget de vista previa de video. */
-    QPointer<QLabel> focusLabel_;            /**< Etiqueta para mostrar score de enfoque. */
-    QPointer<QProgressBar> focusBar_;        /**< Barra para visualización gráfica de enfoque. */
-    QPointer<QComboBox> deviceCombo_;        /**< Selector de dispositivos de cámara. */
     QPointer<CaptureController> controller_; /**< Controlador de captura. */
+    QPointer<QComboBox> deviceCombo_;        /**< Selector de dispositivos de cámara. */
+    QPointer<QProgressBar> focusBar_;        /**< Barra para visualización gráfica de enfoque. */
+    QPointer<QLabel> focusLabel_;            /**< Etiqueta para mostrar score de enfoque. */
     QImage lastFrame_;                       /**< Último frame recibido (para capturar a archivo). */
+    ParticlesView *particlesView_;           /**< Vista OpenGL para renderizar la nube de partículas. */
+    ParticleSystem *particleSystem_;         /**< Lógica del sistema de partículas 3D simuladas. */
+    QPointer<QLabel> preview_;               /**< Widget de vista previa de video. */
 
 private slots:
     /**
