@@ -5,18 +5,14 @@
 #include <CaptureController.hpp>
 
 // Qt
-#include <QLabel>
-#include <QVBoxLayout>
-#include <QHBoxLayout>
-#include <QPushButton>
+#include <QBoxLayout>
 #include <QComboBox>
-#include <QProgressBar>
-#include <QDateTime>
 #include <QFileDialog>
-#include <QFileInfo>
-#include <QJsonObject>
 #include <QJsonDocument>
-#include <QDir>
+#include <QJsonObject>
+#include <QLabel>
+#include <QProgressBar>
+#include <QPushButton>
 
 /**
  * @brief Genera un identificador de sesión único basado en timestamp.
