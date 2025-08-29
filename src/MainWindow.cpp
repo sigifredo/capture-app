@@ -11,6 +11,7 @@
 #include <QBoxLayout>
 #include <QComboBox>
 #include <QFileDialog>
+#include <QGridLayout>
 #include <QJsonDocument>
 #include <QJsonObject>
 #include <QLabel>
@@ -38,15 +39,17 @@ MainWindow::MainWindow(QWidget *parent) : QMainWindow(parent)
 
         QWidget *cameraWidgets = new QWidget(central);
         {
-            QBoxLayout *layout = new QBoxLayout(QBoxLayout::LeftToRight, cameraWidgets);
+            QGridLayout *layout = new QGridLayout(cameraWidgets);
 
+            maskPreview_ = new QLabel(cameraWidgets);
             particlesView_ = new ParticlesView(cameraWidgets);
             preview_ = new QLabel(cameraWidgets);
 
             particlesView_->setSystem(particleSystem_);
 
-            layout->addWidget(particlesView_);
-            layout->addWidget(preview_);
+            layout->addWidget(maskPreview_, 0, 0);
+            layout->addWidget(particlesView_, 0, 1);
+            layout->addWidget(preview_, 1, 0);
         }
 
         QWidget *tools = new QWidget(central);
@@ -75,7 +78,6 @@ MainWindow::MainWindow(QWidget *parent) : QMainWindow(parent)
             layout->addWidget(captureBtn);
         }
 
-        // layout->addWidget(preview_, 1);
         layout->addWidget(cameraWidgets, 1);
         layout->addWidget(tools);
     }
@@ -123,8 +125,7 @@ void MainWindow::onCaptureClicked()
 
 void MainWindow::onDeviceChanged(const int &index)
 {
-    if (controller_)
-        controller_->startCamera(index);
+    controller_->startCamera(index);
 }
 
 void MainWindow::onFrameArrived(const QImage &img, const double &focusScore)
@@ -149,4 +150,7 @@ void MainWindow::onFrameArrived(const QImage &img, const double &focusScore)
     }
 
     particlesView_->setMask(mask);
+    maskPreview_->setPixmap(QPixmap::fromImage(mask).scaled(maskPreview_->size(),
+                                                            Qt::KeepAspectRatio,
+                                                            Qt::SmoothTransformation));
 }

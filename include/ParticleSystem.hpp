@@ -31,6 +31,7 @@
  *
  * Contiene posición (incluyendo Z simulada), velocidad,
  * brillo y un identificador estable.
+ *
  */
 struct Particle
 {
@@ -50,6 +51,7 @@ struct Particle
  * - Emite partículas sobre la silueta del usuario.
  * - Mantiene coherencia temporal (posiciones e IDs estables).
  * - Calcula movimiento usando ruido y campos de flujo.
+ *
  */
 class ParticleSystem : public QObject
 {
