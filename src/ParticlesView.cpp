@@ -10,10 +10,10 @@ ParticlesView::ParticlesView(QWidget *parent)
     : QOpenGLWidget(parent)
 {
     system_ = nullptr;
-    m_lastNs = 0;
+    lastNs_ = 0;
 
     clock_.start();
-    m_lastNs = clock_.nsecsElapsed();
+    lastNs_ = clock_.nsecsElapsed();
 
     setAutoFillBackground(false);
     setUpdateBehavior(QOpenGLWidget::NoPartialUpdate);
@@ -41,8 +41,8 @@ void ParticlesView::paintGL()
         return;
 
     qint64 now = clock_.nsecsElapsed();
-    float dt = float(now - m_lastNs) / 1e9f;
-    m_lastNs = now;
+    float dt = float(now - lastNs_) / 1e9f;
+    lastNs_ = now;
 
     if (dt > 0.05f)
         dt = 0.05f; // evita saltos
