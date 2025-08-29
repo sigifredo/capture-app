@@ -44,14 +44,14 @@ MainWindow::MainWindow(QWidget *parent) : QMainWindow(parent)
             deviceCombo_ = new QComboBox(tools);
             focusLabel_ = new QLabel("Focus: —", tools);
             focusBar_ = new QProgressBar(tools);
-            captureBtn_ = new QPushButton("Capturar (PNG)", tools);
+            QPushButton *captureBtn = new QPushButton("Capturar (PNG)", tools);
 
             deviceCombo_->addItems(controller_->availableDeviceNames());
             focusBar_->setRange(0, 100);
             focusBar_->setValue(0);
             controller_->startCamera(deviceCombo_->currentIndex());
 
-            connect(captureBtn_, &QPushButton::clicked, this, &MainWindow::onCaptureClicked);
+            connect(captureBtn, &QPushButton::clicked, this, &MainWindow::onCaptureClicked);
             connect(deviceCombo_, &QComboBox::currentIndexChanged, this, &MainWindow::onDeviceChanged);
 
             layout->addWidget(new QLabel("Cámara:", tools));
@@ -60,7 +60,7 @@ MainWindow::MainWindow(QWidget *parent) : QMainWindow(parent)
             layout->addWidget(focusLabel_);
             layout->addWidget(focusBar_, 1);
             layout->addSpacing(12);
-            layout->addWidget(captureBtn_);
+            layout->addWidget(captureBtn);
         }
 
         layout->addWidget(preview_, 1);
@@ -80,7 +80,7 @@ void MainWindow::onCaptureClicked()
     const auto now = QDateTime::currentDateTimeUtc();
     const QString stamp = now.toString("yyyyMMdd_HHmmss_zzz");
 
-    QString defaultDir = QDir::homePath() + "/Pictures/CaptureApp";
+    QString defaultDir = QDir::homePath();
     QDir().mkpath(defaultDir);
 
     const QString baseName = QString("%1_%2_cam%3")

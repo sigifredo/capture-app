@@ -19,10 +19,8 @@
 #ifndef CAPTURECONTROLLER_HPP
 #define CAPTURECONTROLLER_HPP
 
+// Qt
 #include <QObject>
-#include <QImage>
-#include <QList>
-#include <QStringList>
 #include <QVideoFrame>
 
 class QCamera;
@@ -39,10 +37,10 @@ public:
     ~CaptureController();
 
     QStringList availableDeviceNames() const;
-    void startCamera(int deviceIndex);
+    void startCamera(const int &deviceIndex);
 
 signals:
-    void frameReady(const QImage &image, double focusScore);
+    void frameReady(const QImage &image, const double &focusScore);
 
 private slots:
     void handleVideoFrameChanged(const QVideoFrame &frame);

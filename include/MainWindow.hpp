@@ -55,7 +55,6 @@ private:
     QPointer<QLabel> focusLabel_;            /**< Etiqueta para mostrar score de enfoque. */
     QPointer<QProgressBar> focusBar_;        /**< Barra para visualización gráfica de enfoque. */
     QPointer<QComboBox> deviceCombo_;        /**< Selector de dispositivos de cámara. */
-    QPointer<QPushButton> captureBtn_;       /**< Botón de captura. */
     QPointer<CaptureController> controller_; /**< Controlador de captura. */
     QImage lastFrame_;                       /**< Último frame recibido (para capturar a archivo). */
 
