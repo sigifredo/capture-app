@@ -1,61 +1,31 @@
-#include "ParticleSystem.hpp"
-#include <QtMath>
+
+
+// Own
+#include <ParticleSystem.hpp>
+
+// Qt
 #include <QRandomGenerator>
+#include <QtMath>
 
 static inline quint32 hash3(int x, int y, quint32 s)
 {
     quint32 h = 2166136261u;
+
     h = (h ^ quint32(x)) * 16777619u;
     h = (h ^ quint32(y)) * 16777619u;
     h = (h ^ s) * 16777619u;
+
     return h;
 }
 
-float ParticleSystem::stableZ(int x, int y, quint32 id) const
+void ParticleSystem::initFromMask(const QImage &mask, const int &targetCount)
 {
-    quint32 h = hash3(x, y, id);
-    // map to [-1,1] * 50 px aprox (ajusta escala Z)
-    return (float((h & 0xFFFF) / 32768.0f) - 1.0f) * 50.f;
-}
-
-// Ruido periódico muy simple (para prototipo)
-float ParticleSystem::noise2D(float x, float y) const
-{
-    // “value noise” barato
-    int xi = int(qFloor(x));
-    int yi = int(qFloor(y));
-    auto rnd = [](int X, int Y)
-    {
-        return (hash3(X, Y, 12345u) & 0xFFFF) / 65535.f;
-    };
-    float xf = x - xi, yf = y - yi;
-    float v00 = rnd(xi, yi), v10 = rnd(xi + 1, yi);
-    float v01 = rnd(xi, yi + 1), v11 = rnd(xi + 1, yi + 1);
-    float i1 = v00 + (v10 - v00) * xf;
-    float i2 = v01 + (v11 - v01) * xf;
-    return i1 + (i2 - i1) * yf;
-}
-
-QVector2D ParticleSystem::curl2D(float x, float y) const
-{
-    const float e = 1.0f;
-    float n1 = noise2D(x, y + e);
-    float n2 = noise2D(x, y - e);
-    float n3 = noise2D(x + e, y);
-    float n4 = noise2D(x - e, y);
-    float dx = n1 - n2;
-    float dy = n3 - n4;
-    // rotación 90° para “curl”
-    return QVector2D(dy, -dx);
-}
-
-void ParticleSystem::initFromMask(const QImage &mask, int targetCount)
-{
-    m_particles.clear();
-    m_lastMaskSize = mask.size();
+    particles_.clear();
+    lastMaskSize_ = mask.size();
 
     QVector<QPoint> seeds;
     seeds.reserve(targetCount * 2);
+
     for (int y = 0; y < mask.height(); ++y)
     {
         const uchar *row = mask.constScanLine(y);
@@ -65,11 +35,13 @@ void ParticleSystem::initFromMask(const QImage &mask, int targetCount)
                 seeds.push_back(QPoint(x, y));
         }
     }
+
     if (seeds.isEmpty())
         return;
 
     // Muestreo aleatorio de semillas
     QRandomGenerator *rng = QRandomGenerator::global();
+
     for (int i = 0; i < targetCount; ++i)
     {
         const QPoint sp = seeds.at(rng->bounded(seeds.size()));
@@ -78,30 +50,32 @@ void ParticleSystem::initFromMask(const QImage &mask, int targetCount)
         p.pos = QVector3D(sp.x(), sp.y(), stableZ(sp.x(), sp.y(), p.id));
         p.vel = QVector3D(0, 0, 0);
         p.brightness = 0.8f + 0.2f * rng->generateDouble();
-        m_particles.push_back(p);
+        particles_.push_back(p);
     }
 }
 
-void ParticleSystem::update(float dt, const QImage &mask, const QRect &bounds)
+void ParticleSystem::update(const float &dt, const QImage &mask, const QRect &bounds)
 {
-    if (mask.size() != m_lastMaskSize && !m_particles.isEmpty())
+    if (mask.size() != lastMaskSize_ && !particles_.isEmpty())
     {
         // Si cambia resolución, re-inicializa
-        initFromMask(mask, m_particles.size());
+        initFromMask(mask, particles_.size());
     }
-    m_time += dt;
+
+    time_ += dt;
 
     auto inMask = [&](int x, int y) -> bool
     {
         if (x < 0 || y < 0 || x >= mask.width() || y >= mask.height())
             return false;
+
         return mask.constScanLine(y)[x] > 200;
     };
 
-    for (auto &p : m_particles)
+    for (auto &p : particles_)
     {
         // Campo de flujo (escala a gusto)
-        QVector2D f = curl2D(p.pos.x() * 0.02f + m_time * 0.1f, p.pos.y() * 0.02f) * 30.f;
+        QVector2D f = curl2D(p.pos.x() * 0.02f + time_ * 0.1f, p.pos.y() * 0.02f) * 30.f;
 
         // Suave atracción a la silueta si sale
         if (!inMask(int(p.pos.x()), int(p.pos.y())))
@@ -118,7 +92,7 @@ void ParticleSystem::update(float dt, const QImage &mask, const QRect &bounds)
         p.pos += p.vel * dt;
 
         // Respiración Z
-        p.pos.setZ(p.pos.z() + 5.f * qSin((p.id % 4096) * 0.0005f + m_time * 0.5f) * dt);
+        p.pos.setZ(p.pos.z() + 5.f * qSin((p.id % 4096) * 0.0005f + time_ * 0.5f) * dt);
 
         // Clamping a bounds
         if (!bounds.contains(int(p.pos.x()), int(p.pos.y())))
@@ -128,6 +102,46 @@ void ParticleSystem::update(float dt, const QImage &mask, const QRect &bounds)
         }
 
         // Twinkle
-        p.brightness = 0.7f + 0.3f * noise2D(p.pos.x() * 0.01f + 10.f, p.pos.y() * 0.01f + m_time * 0.2f);
+        p.brightness = 0.7f + 0.3f * noise2D(p.pos.x() * 0.01f + 10.f, p.pos.y() * 0.01f + time_ * 0.2f);
     }
+}
+
+QVector2D ParticleSystem::curl2D(const float &x, const float &y) const
+{
+    const float e = 1.0f;
+    float n1 = noise2D(x, y + e);
+    float n2 = noise2D(x, y - e);
+    float n3 = noise2D(x + e, y);
+    float n4 = noise2D(x - e, y);
+    float dx = n1 - n2;
+    float dy = n3 - n4;
+    // rotación 90° para “curl”
+    return QVector2D(dy, -dx);
+}
+
+float ParticleSystem::noise2D(const float &x, const float &y) const
+{
+    // “value noise” barato
+    int xi = int(qFloor(x));
+    int yi = int(qFloor(y));
+
+    auto rnd = [](int X, int Y)
+    {
+        return (hash3(X, Y, 12345u) & 0xFFFF) / 65535.f;
+    };
+
+    float xf = x - xi, yf = y - yi;
+    float v00 = rnd(xi, yi), v10 = rnd(xi + 1, yi);
+    float v01 = rnd(xi, yi + 1), v11 = rnd(xi + 1, yi + 1);
+    float i1 = v00 + (v10 - v00) * xf;
+    float i2 = v01 + (v11 - v01) * xf;
+
+    return i1 + (i2 - i1) * yf;
+}
+
+float ParticleSystem::stableZ(const int &x, const int &y, const quint32 &id) const
+{
+    quint32 h = hash3(x, y, id);
+    // map to [-1,1] * 50 px aprox (ajusta escala Z)
+    return (float((h & 0xFFFF) / 32768.0f) - 1.0f) * 50.f;
 }

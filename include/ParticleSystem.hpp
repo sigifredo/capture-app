@@ -1,4 +1,20 @@
-
+/**
+ * CaptureApp - Herramienta de captura de imagen y metadatos.
+ * Copyright (C) 2025 Sigifredo Escobar Gómez
+ *
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with this program.  If not, see <https://www.gnu.org/licenses/>.
+ */
 
 #ifndef PARTICLESYSTEM_HPP
 #define PARTICLESYSTEM_HPP
@@ -9,54 +25,74 @@
 #include <QVector3D>
 #include <QRect>
 
+/**
+ * @struct Particle
+ * @brief Representa una partícula de la nube simulada.
+ *
+ * Contiene posición (incluyendo Z simulada), velocidad,
+ * brillo y un identificador estable.
+ */
 struct Particle
 {
-    QVector3D pos;
-    QVector3D vel;
-    float brightness = 1.0f;
-    quint32 id = 0;
+    quint32 id = 0;          /**< Identificador único y persistente. */
+    float brightness = 1.0f; /**< Intensidad de brillo (0–1). */
+    QVector3D pos;           /**< Posición 3D de la partícula. */
+    QVector3D vel;           /**< Velocidad actual. */
 };
 
 /**
  * @class ParticleSystem
- * @brief Sistema de partículas que modela la presencia 3D simulada del espectador.
+ * @brief Gestiona la nube de partículas 3D simuladas.
  *
- * Esta instancia administra la lógica de nacimiento, movimiento y
- * render de cada partícula que compone la “nube viva”.
+ * Encargado de inicializar, actualizar y proveer
+ * el conjunto de partículas para su visualización.
  *
- * - Inicializa partículas sobre la silueta detectada del usuario.
- * - Asigna valores de profundidad Z simulada de manera estable
- *   cuadro a cuadro.
- * - Actualiza el estado dinámico (posición, velocidad, brillo)
- *   de miles de partículas en coherencia con el gesto corporal.
- * - Proporciona los datos al @c ParticlesView para su visualización
- *   en tiempo real.
- *
- * Forma parte del prototipo descrito en el cronograma de la propuesta,
- * correspondiente a la fase de “prototipo 3D (Z simulada)”.
- *
- * @see ParticlesView
- * @see Silhouette
+ * - Emite partículas sobre la silueta del usuario.
+ * - Mantiene coherencia temporal (posiciones e IDs estables).
+ * - Calcula movimiento usando ruido y campos de flujo.
  */
 class ParticleSystem : public QObject
 {
     Q_OBJECT
 
 public:
-    ParticleSystem(QObject *parent = nullptr) : QObject(parent) {}
+    ParticleSystem(QObject *parent = nullptr) : QObject(parent), time_(0.0f) {}
 
-    void initFromMask(const QImage &mask, int targetCount); // inicialización
-    void update(float dt, const QImage &mask, const QRect &bounds);
-    const QVector<Particle> &particles() const { return m_particles; }
+    /**
+     * @brief Inicializa partículas a partir de una máscara de silueta.
+     *
+     * @param mask Imagen binaria con la silueta.
+     * @param targetCount Número de partículas a generar.
+     *
+     */
+    void initFromMask(const QImage &mask, const int &targetCount);
+
+    /**
+     * @brief Acceso de solo lectura a las partículas.
+     *
+     */
+    const QVector<Particle> &particles() const;
+
+    /**
+     * @brief Actualiza el estado dinámico de las partículas.
+     *
+     * @param dt Delta de tiempo en segundos.
+     * @param mask Máscara de silueta actual.
+     * @param bounds Área de confinamiento.
+     *
+     */
+    void update(const float &dt, const QImage &mask, const QRect &bounds);
 
 private:
-    QVector<Particle> m_particles;
-    QSize m_lastMaskSize;
-    float m_time = 0.f;
+    QVector<Particle> particles_; /**< Contenedor de partículas activas. */
+    QSize lastMaskSize_;          /**< Resolución de la última máscara. */
+    float time_;                  /**< Tiempo acumulado para animaciones. */
 
-    float noise2D(float x, float y) const;    // ruido periódico básico
-    QVector2D curl2D(float x, float y) const; // derivado del ruido
-    float stableZ(int x, int y, quint32 id) const;
+    QVector2D curl2D(const float &x, const float &y) const;             /**< Campo vectorial derivado del ruido. */
+    float noise2D(const float &x, const float &y) const;                /**< Ruido básico 2D. */
+    float stableZ(const int &x, const int &y, const quint32 &id) const; /**< Profundidad simulada estable. */
 };
+
+inline const QVector<Particle> &ParticleSystem::particles() const { return particles_; }
 
 #endif

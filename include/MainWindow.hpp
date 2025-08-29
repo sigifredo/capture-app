@@ -48,7 +48,9 @@ class MainWindow : public QMainWindow
 public:
     /**
      * @brief Constructor de MainWindow.
+     *
      * @param parent QWidget padre opcional.
+     *
      */
     explicit MainWindow(QWidget *parent = nullptr);
 
@@ -65,19 +67,24 @@ private:
 private slots:
     /**
      * @brief Slot ejecutado cuando el usuario presiona el botón de captura.
+     *
      */
     void onCaptureClicked();
 
     /**
      * @brief Slot ejecutado cuando se cambia de dispositivo en el ComboBox.
+     *
      * @param index Índice del dispositivo seleccionado.
+     *
      */
     void onDeviceChanged(const int &index);
 
     /**
      * @brief Slot ejecutado al recibir un nuevo frame de cámara.
+     *
      * @param img Imagen RGB.
      * @param focusScore Métrica de enfoque calculada.
+     *
      */
     void onFrameArrived(const QImage &img, const double &focusScore);
 };
