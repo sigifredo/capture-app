@@ -1,5 +1,9 @@
-#include "CaptureController.h"
 
+
+// Own
+#include <CaptureController.hpp>
+
+// Qt
 #include <QCamera>
 #include <QMediaDevices>
 #include <QMediaCaptureSession>
@@ -7,11 +11,8 @@
 #include <QImage>
 #include <QDebug>
 #include <QtGlobal>
-
-#ifdef WITH_OPENCV
 #include <opencv2/imgproc.hpp>
 #include <opencv2/core.hpp>
-#endif
 
 CaptureController::CaptureController(QObject *parent)
     : QObject(parent)
@@ -55,7 +56,7 @@ void CaptureController::startCamera(int deviceIndex)
         return;
 
     int idx = qBound(0, deviceIndex, devices_.size() - 1);
-    camera = new QCamera(devices_.at(idx));
+    camera_ = new QCamera(devices_.at(idx));
     session_->setCamera(camera_);
     camera_->start();
 }
@@ -77,6 +78,7 @@ static QImage toRGB888(const QVideoFrame &vf)
 void CaptureController::handleVideoFrameChanged(const QVideoFrame &vf)
 {
     QImage rgb = toRGB888(vf);
+
     if (rgb.isNull())
         return;
 
@@ -84,4 +86,17 @@ void CaptureController::handleVideoFrameChanged(const QVideoFrame &vf)
     const double focus = computeFocusScore(gray);
 
     emit frameReady(rgb, focus);
+}
+
+double CaptureController::computeFocusScore(const QImage &grayscale) const
+{
+    // Versión con OpenCV (más rápida/precisa)
+    cv::Mat m(grayscale.height(), grayscale.width(), CV_8UC1, const_cast<uchar *>(grayscale.bits()), grayscale.bytesPerLine());
+    cv::Mat lap;
+    cv::Laplacian(m, lap, CV_64F);
+    cv::Scalar mu, sigma;
+    cv::meanStdDev(lap, mu, sigma);
+    const double var = sigma[0] * sigma[0];
+
+    return var;
 }

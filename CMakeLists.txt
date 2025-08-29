@@ -10,7 +10,9 @@ find_package(OpenCV REQUIRED)
 include_directories(include ${PROJECT_BINARY_DIR}/include/)
 
 set(PROJECT_SOURCES
+    include/CaptureController.hpp
     include/MainWindow.hpp
+    src/CaptureController.cpp
     src/main.cpp
     src/MainWindow.cpp
 )
