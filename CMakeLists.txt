@@ -28,6 +28,7 @@ set(PROJECT_SOURCES
     src/ParticleSystem.cpp
     src/RtspCamera.cpp
     src/Silhouette.cpp
+    src/Utils.cpp
 )
 
 qt_add_executable(captureapp
