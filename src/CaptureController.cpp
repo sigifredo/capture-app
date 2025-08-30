@@ -8,8 +8,9 @@
 
 // Qt
 #include <QCamera>
-#include <QMediaDevices>
 #include <QMediaCaptureSession>
+#include <QMediaDevices>
+#include <QMediaPlayer>
 #include <QVideoSink>
 
 static QImage toRGB888(const QVideoFrame &vf)
@@ -35,23 +36,24 @@ CaptureController::CaptureController(QObject *parent)
     : QObject(parent)
 {
     camera_ = nullptr;
-    devices_ = QMediaDevices::videoInputs();
     session_ = new QMediaCaptureSession(this);
+    player_ = new QMediaPlayer(this);
     sink_ = new QVideoSink(this);
+    devices_ = QMediaDevices::videoInputs();
 
+    // Un solo sink para ambas rutas (cámara o RTSP)
     connect(sink_, &QVideoSink::videoFrameChanged, this, &CaptureController::handleVideoFrameChanged);
 
-    session_->setVideoSink(sink_);
+    // Conectar el sink al session (para cámaras locales)
+    // session_->setVideoSink(sink_);
+
+    // Conectar el sink al player (para RTSP)
+    player_->setVideoSink(sink_);
 }
 
 CaptureController::~CaptureController()
 {
-    if (camera_)
-    {
-        camera_->stop();
-        delete camera_;
-        camera_ = nullptr;
-    }
+    stop();
 }
 
 QStringList CaptureController::availableDeviceNames() const
@@ -69,21 +71,38 @@ QStringList CaptureController::availableDeviceNames() const
 
 void CaptureController::startCamera(const int &deviceIndex)
 {
-    if (camera_)
-    {
-        camera_->stop();
-        delete camera_;
-        camera_ = nullptr;
-    }
+    stop();
 
     if (devices_.isEmpty())
         return;
 
-    int idx = qBound(0, deviceIndex, devices_.size() - 1);
+    const int idx = qBound(0, deviceIndex, devices_.size() - 1);
     camera_ = new QCamera(devices_.at(idx));
 
     session_->setCamera(camera_);
     camera_->start();
+}
+
+void CaptureController::startRtsp(const QUrl &url)
+{
+    stop();
+
+    player_->setSource(url);
+    player_->play();
+}
+
+void CaptureController::stop()
+{
+    if (camera_)
+    {
+        camera_->stop();
+        session_->setCamera(nullptr);
+        camera_->deleteLater();
+        camera_ = nullptr;
+    }
+
+    player_->stop();
+    player_->setSource(QUrl());
 }
 
 double CaptureController::computeFocusScore(const QImage &grayscale) const

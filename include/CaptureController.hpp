@@ -27,6 +27,7 @@ class QCamera;
 class QCameraDevice;
 class QMediaCaptureSession;
 class QVideoSink;
+class QMediaPlayer;
 
 class CaptureController : public QObject
 {
@@ -38,6 +39,8 @@ public:
 
     QStringList availableDeviceNames() const;
     void startCamera(const int &deviceIndex);
+    void startRtsp(const QUrl &url);
+    void stop();
 
 signals:
     void frameReady(const QImage &image, const double &focusScore);
@@ -49,6 +52,7 @@ private:
     QList<QCameraDevice> devices_;
     QMediaCaptureSession *session_;
     QVideoSink *sink_;
+    QMediaPlayer *player_;
 
 private slots:
     void handleVideoFrameChanged(const QVideoFrame &frame);
