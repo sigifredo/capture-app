@@ -41,6 +41,8 @@ qt_add_executable(rtsp-widget
 
     include/CaptureController.hpp
     include/RTSPWidget.hpp
+    include/RTSPWorker.hpp
+    src/RTSPWorker.cpp
     src/CaptureController.cpp
     src/RTSPWidget.cpp
     src/rtsp-widget.cpp

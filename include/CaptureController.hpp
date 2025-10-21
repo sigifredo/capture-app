@@ -23,6 +23,7 @@
 #include <QObject>
 #include <QVideoFrame>
 #include <QMutex>
+#include <RTSPWorker.hpp>
 
 class QCamera;
 class QCameraDevice;
@@ -41,6 +42,7 @@ public:
     QStringList availableDeviceNames() const;
     void startCamera(const int &deviceIndex);
     void startRtsp(const QUrl &url);
+    void startRtspPipeline(const QString &pipeline);
     void stop();
 
 signals:
@@ -58,8 +60,9 @@ private:
     // --- NUEVOS: para procesar sin bloquear UI ---
     mutable QMutex lastFrameMutex_;
     QVideoFrame lastFrame_;
-    QAtomicInt processing_{0}; // 0: libre, 1: procesando
-    int frameCount_{0};        // reducir frecuencia del enfoque
+    QAtomicInt processing_{0};    // 0: libre, 1: procesando
+    int frameCount_{0};           // reducir frecuencia del enfoque
+    RtspWorker *worker_{nullptr}; // 👈 este es el hilo que decodifica RTSP
 
 private slots:
     void handleVideoFrameChanged(const QVideoFrame &frame);

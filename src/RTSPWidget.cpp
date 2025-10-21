@@ -40,8 +40,12 @@ RTSPWidget::RTSPWidget(QWidget *parent)
 
 void RTSPWidget::startCamera()
 {
-    // controller_->startRtsp(QUrl("rtsp://admin:uPJchK3yMke9kYAhed3@192.168.1.18:554/onvif1?rtsp_transport=tcp&stimeout=5000000&reorder_queue_size=0"));
-    controller_->startRtsp(QUrl("rtsp://admin:uPJchK3yMke9kYAhed3@192.168.1.18:554/onvif1"));
+    // controller_->startRtsp(QUrl("rtsp://admin:uPJchK3yMke9kYAhed3@192.168.1.18:554/onvif1"));
+    controller_->startRtspPipeline(
+        "rtspsrc location=rtsp://admin:uPJchK3yMke9kYAhed3@192.168.1.18:554/onvif1 "
+        "protocols=tcp latency=300 ! "
+        "rtph265depay ! h265parse ! avdec_h265 ! videoconvert ! "
+        "appsink drop=true max-buffers=1 sync=false");
 }
 
 void RTSPWidget::stopCamera()

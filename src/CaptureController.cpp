@@ -106,6 +106,18 @@ void CaptureController::startRtsp(const QUrl &url)
     player_->play();
 }
 
+void CaptureController::startRtspPipeline(const QString &pipeline)
+{
+    stop(); // detén lo anterior
+
+    worker_ = new RtspWorker(pipeline, this); // el QThread que te propuse
+    connect(worker_, &RtspWorker::frame, this, [this](const QImage &rgb)
+            {
+        double focus = 0.0; /* o calcula cada N frames */
+        emit frameReady(rgb, focus); });
+    worker_->start();
+}
+
 void CaptureController::stop()
 {
     if (camera_)
