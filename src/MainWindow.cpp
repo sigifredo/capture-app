@@ -65,7 +65,7 @@ MainWindow::MainWindow(QWidget *parent) : QMainWindow(parent)
             focusBar_->setRange(0, 100);
             focusBar_->setValue(0);
             // controller_->startCamera(deviceCombo_->currentIndex());
-            controller_->startRtsp(QUrl("rtsp://admin:uPJchK3yMke9kYAhed3@192.168.1.11:554/onvif1"));
+            controller_->startRtsp(QUrl("rtsp://admin:uPJchK3yMke9kYAhed3@192.168.1.18:554/onvif1"));
 
             connect(captureBtn, &QPushButton::clicked, this, &MainWindow::onCaptureClicked);
             connect(deviceCombo_, &QComboBox::currentIndexChanged, this, &MainWindow::onDeviceChanged);

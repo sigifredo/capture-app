@@ -36,5 +36,17 @@ qt_add_executable(captureapp
     ${PROJECT_SOURCES}
 )
 
+qt_add_executable(rtsp-widget
+    MANUAL_FINALIZATION
+
+    include/CaptureController.hpp
+    include/RTSPWidget.hpp
+    src/CaptureController.cpp
+    src/RTSPWidget.cpp
+    src/rtsp-widget.cpp
+)
+
 target_link_libraries(captureapp PRIVATE Qt6::Widgets Qt6::Multimedia Qt6::OpenGL Qt6::OpenGLWidgets ${OpenCV_LIBS})
+target_link_libraries(rtsp-widget PRIVATE Qt6::Widgets Qt6::Multimedia Qt6::OpenGL Qt6::OpenGLWidgets ${OpenCV_LIBS})
 qt_finalize_executable(captureapp)
+qt_finalize_executable(rtsp-widget)
