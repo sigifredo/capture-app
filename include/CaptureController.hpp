@@ -22,6 +22,7 @@
 // Qt
 #include <QObject>
 #include <QVideoFrame>
+#include <QMutex>
 
 class QCamera;
 class QCameraDevice;
@@ -53,6 +54,12 @@ private:
     QMediaCaptureSession *session_;
     QVideoSink *sink_;
     QMediaPlayer *player_;
+
+    // --- NUEVOS: para procesar sin bloquear UI ---
+    mutable QMutex lastFrameMutex_;
+    QVideoFrame lastFrame_;
+    QAtomicInt processing_{0}; // 0: libre, 1: procesando
+    int frameCount_{0};        // reducir frecuencia del enfoque
 
 private slots:
     void handleVideoFrameChanged(const QVideoFrame &frame);

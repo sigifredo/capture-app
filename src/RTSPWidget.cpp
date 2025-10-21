@@ -8,6 +8,7 @@
 #include <QBoxLayout>
 #include <QLabel>
 #include <QPushButton>
+#include <QtConcurrent/QtConcurrentRun>
 
 RTSPWidget::RTSPWidget(QWidget *parent)
     : QWidget(parent)
@@ -39,6 +40,7 @@ RTSPWidget::RTSPWidget(QWidget *parent)
 
 void RTSPWidget::startCamera()
 {
+    // controller_->startRtsp(QUrl("rtsp://admin:uPJchK3yMke9kYAhed3@192.168.1.18:554/onvif1?rtsp_transport=tcp&stimeout=5000000&reorder_queue_size=0"));
     controller_->startRtsp(QUrl("rtsp://admin:uPJchK3yMke9kYAhed3@192.168.1.18:554/onvif1"));
 }
 
@@ -47,9 +49,21 @@ void RTSPWidget::stopCamera()
     controller_->stop();
 }
 
+void RTSPWidget::resizeEvent(QResizeEvent *e)
+{
+    QWidget::resizeEvent(e);
+    targetSize_ = preview_->size();
+}
+
 void RTSPWidget::onFrameArrived(const QImage &img, const double &)
 {
-    preview_->setPixmap(QPixmap::fromImage(img).scaled(preview_->size(),
-                                                       Qt::KeepAspectRatio,
-                                                       Qt::SmoothTransformation));
+    if (!targetSize_.isValid())
+        targetSize_ = preview_->size();
+
+    QPixmap pm = QPixmap::fromImage(img).scaled(
+        targetSize_,
+        Qt::KeepAspectRatio,
+        Qt::FastTransformation);
+
+    preview_->setPixmap(pm);
 }

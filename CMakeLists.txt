@@ -4,7 +4,7 @@ project(captureapp VERSION 0.1.1 LANGUAGES CXX)
 
 include(config/build.cmake)
 
-find_package(Qt6 6.4 REQUIRED COMPONENTS Widgets Multimedia OpenGL OpenGLWidgets)
+find_package(Qt6 6.4 REQUIRED COMPONENTS Widgets Multimedia OpenGL OpenGLWidgets Concurrent)
 find_package(OpenCV REQUIRED)
 
 include_directories(include ${PROJECT_BINARY_DIR}/include/)
@@ -47,6 +47,6 @@ qt_add_executable(rtsp-widget
 )
 
 target_link_libraries(captureapp PRIVATE Qt6::Widgets Qt6::Multimedia Qt6::OpenGL Qt6::OpenGLWidgets ${OpenCV_LIBS})
-target_link_libraries(rtsp-widget PRIVATE Qt6::Widgets Qt6::Multimedia Qt6::OpenGL Qt6::OpenGLWidgets ${OpenCV_LIBS})
+target_link_libraries(rtsp-widget PRIVATE Qt6::Widgets Qt6::Multimedia Qt6::OpenGL Qt6::OpenGLWidgets Qt6::Concurrent ${OpenCV_LIBS})
 qt_finalize_executable(captureapp)
 qt_finalize_executable(rtsp-widget)

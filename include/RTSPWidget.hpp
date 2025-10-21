@@ -42,9 +42,13 @@ public slots:
     void startCamera();
     void stopCamera();
 
+protected:
+    void resizeEvent(QResizeEvent *e);
+
 private:
     CaptureController *controller_; /**< Controlador de captura. */
     QLabel *preview_;               /**< Widget de vista previa de video. */
+    QSize targetSize_;
 
 private slots:
     /**

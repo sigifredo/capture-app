@@ -11,16 +11,31 @@
 #include <QMediaCaptureSession>
 #include <QMediaDevices>
 #include <QMediaPlayer>
+#include <QMutexLocker>
 #include <QVideoSink>
+#include <QtConcurrent/QtConcurrentRun>
+
+static QImage toImageFast(const QVideoFrame &vf)
+{
+    QVideoFrame frame(vf);
+
+    if (!frame.isValid() || !frame.map(QVideoFrame::ReadOnly))
+        return {};
+
+    QImage img = frame.toImage();
+    frame.unmap();
+
+    if (img.format() != QImage::Format_ARGB32 && img.format() != QImage::Format_RGB32)
+        img = img.convertToFormat(QImage::Format_ARGB32);
+
+    return img;
+}
 
 static QImage toRGB888(const QVideoFrame &vf)
 {
     QVideoFrame frame(vf);
 
-    if (!frame.isValid())
-        return {};
-
-    if (!frame.map(QVideoFrame::ReadOnly))
+    if (!frame.isValid() || !frame.map(QVideoFrame::ReadOnly))
         return {};
 
     QImage img = frame.toImage();
@@ -119,13 +134,27 @@ double CaptureController::computeFocusScore(const QImage &grayscale) const
 
 void CaptureController::handleVideoFrameChanged(const QVideoFrame &vf)
 {
-    QImage rgb = toRGB888(vf);
-
-    if (rgb.isNull())
+    {
+        QMutexLocker lock(&lastFrameMutex_);
+        lastFrame_ = vf;
+    }
+    if (!processing_.testAndSetOrdered(0, 1))
         return;
 
-    QImage gray = rgb.convertToFormat(QImage::Format_Grayscale8);
-    const double focus = computeFocusScore(gray);
+    [[maybe_unused]] QFuture<void> fut = QtConcurrent::run([this]
+                                                           {
+        QVideoFrame vfCopy;
+        { QMutexLocker l(&lastFrameMutex_); vfCopy = lastFrame_; }
 
-    emit frameReady(rgb, focus);
+        QImage rgb = toImageFast(vfCopy);
+        if (rgb.isNull()) { processing_ = 0; return; }
+
+        double focus = 0.0;
+        if ((++frameCount_ % 5) == 0) {
+            QImage gray = rgb.convertToFormat(QImage::Format_Grayscale8);
+            focus = computeFocusScore(gray);
+        }
+
+        emit frameReady(rgb, focus);
+        processing_ = 0; });
 }
